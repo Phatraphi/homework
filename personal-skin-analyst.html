@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจองคิวทำเล็บ - Nail Booking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .booking-form {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1);
+        }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .service-option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .service-option:hover {
+            border-color: #ff6b9d;
+            background: #fff5f8;
+        }
+
+        .service-option.selected {
+            border-color: #ff6b9d;
+            background: #ff6b9d;
+            color: white;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 157, 0.3);
+        }
+
+        .queue-display {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .queue-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #ff6b9d;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .queue-number {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ff6b9d;
+            margin-bottom: 10px;
+        }
+
+        .customer-info {
+            margin-bottom: 10px;
+        }
+
+        .service-info {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status.waiting {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.in-progress {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .time-slot {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .time-slot:hover {
+            border-color: #ff6b9d;
+            background: #fff5f8;
+        }
+
+        .time-slot.selected {
+            border-color: #ff6b9d;
+            background: #ff6b9d;
+            color: white;
+        }
+
+        .time-slot.unavailable {
+            background: #f5f5f5;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .current-queue {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .current-queue h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .current-number {
+            font-size: 3em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .service-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💅 ระบบจองคิวทำเล็บ</h1>
+            <p>Nail Booking System - จองคิวง่าย รวดเร็ว สะดวก</p>
+        </div>
+
+        <div class="main-content">
+            <div class="booking-form">
+                <h2>📝 จองคิวใหม่</h2>
+                
+                <div class="form-group">
+                    <label for="customerName">ชื่อลูกค้า:</label>
+                    <input type="text" id="customerName" placeholder="กรุณากรอกชื่อของคุณ" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerPhone">เบอร์โทรศัพท์:</label>
+                    <input type="tel" id="customerPhone" placeholder="080-xxx-xxxx" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="bookingDate">วันที่จอง:</label>
+                    <input type="date" id="bookingDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label>เลือกเวลา:</label>
+                    <div class="time-slots" id="timeSlots">
+                        <div class="time-slot" data-time="09:00">09:00</div>
+                        <div class="time-slot" data-time="10:00">10:00</div>
+                        <div class="time-slot" data-time="11:00">11:00</div>
+                        <div class="time-slot" data-time="13:00">13:00</div>
+                        <div class="time-slot" data-time="14:00">14:00</div>
+                        <div class="time-slot" data-time="15:00">15:00</div>
+                        <div class="time-slot" data-time="16:00">16:00</div>
+                        <div class="time-slot" data-time="17:00">17:00</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>เลือกบริการ:</label>
+                    <div class="service-grid" id="serviceOptions">
+                        <div class="service-option" data-service="เจลเล็บมือ" data-price="300">
+                            <strong>เจลเล็บมือ</strong><br>
+                            <small>300 บาท (1 ชม.)</small>
+                        </div>
+                        <div class="service-option" data-service="เจลเล็บเท้า" data-price="350">
+                            <strong>เจลเล็บเท้า</strong><br>
+                            <small>350 บาท (1.5 ชม.)</small>
+                        </div>
+                        <div class="service-option" data-service="ต่อเล็บเจล" data-price="500">
+                            <strong>ต่อเล็บเจล</strong><br>
+                            <small>500 บาท (2 ชม.)</small>
+                        </div>
+                        <div class="service-option" data-service="ทำเล็บ 3D" data-price="800">
+                            <strong>ทำเล็บ 3D</strong><br>
+                            <small>800 บาท (2.5 ชม.)</small>
+                        </div>
+                        <div class="service-option" data-service="มานิเคียร์" data-price="200">
+                            <strong>มานิเคียร์</strong><br>
+                            <small>200 บาท (45 นาที)</small>
+                        </div>
+                        <div class="service-option" data-service="เพดิเคียร์" data-price="250">
+                            <strong>เพดิเคียร์</strong><br>
+                            <small>250 บาท (1 ชม.)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="specialRequest">คำขอพิเศษ (ถ้ามี):</label>
+                    <input type="text" id="specialRequest" placeholder="เช่น สีที่ต้องการ, ลายเล็บ">
+                </div>
+
+                <button type="button" class="btn" onclick="bookAppointment()">
+                    🎯 จองคิวทันที
+                </button>
+
+                <div id="successMessage"></div>
+            </div>
+
+            <div class="queue-display">
+                <div class="current-queue">
+                    <h3>คิวปัจจุบันที่กำลังให้บริการ</h3>
+                    <div class="current-number" id="currentQueue">A001</div>
+                </div>
+
+                <h2>📋 รายการคิวทั้งหมด</h2>
+                <div id="queueList">
+                    <!-- คิวจะแสดงที่นี่ -->
+                </div>
+
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="btn" onclick="nextQueue()" style="width: auto; padding: 10px 20px;">
+                        ➡️ เรียกคิวถัดไป
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลคิว
+        let queueData = [
+            {
+                id: 'A001',
+                name: 'สมใส ใจดี',
+                phone: '080-123-4567',
+                date: '2025-08-01',
+                time: '09:00',
+                service: 'เจลเล็บมือ',
+                price: 300,
+                status: 'in-progress',
+                request: 'สีชมพูอ่อน'
+            },
+            {
+                id: 'A002',
+                name: 'มาลี สวยงาม',
+                phone: '081-234-5678',
+                date: '2025-08-01',
+                time: '10:00',
+                service: 'ต่อเล็บเจล',
+                price: 500,
+                status: 'waiting',
+                request: 'ลายดอกไม้'
+            }
+        ];
+
+        let currentQueueId = 'A001';
+        let queueCounter = 3;
+
+        // ตั้งค่าวันที่ขั้นต่ำเป็นวันนี้
+        document.getElementById('bookingDate').min = new Date().toISOString().split('T')[0];
+
+        // เลือกเวลา
+        document.getElementById('timeSlots').addEventListener('click', function(e) {
+            if (e.target.classList.contains('time-slot') && !e.target.classList.contains('unavailable')) {
+                document.querySelectorAll('.time-slot').forEach(slot => slot.classList.remove('selected'));
+                e.target.classList.add('selected');
+            }
+        });
+
+        // เลือกบริการ
+        document.getElementById('serviceOptions').addEventListener('click', function(e) {
+            const serviceOption = e.target.closest('.service-option');
+            if (serviceOption) {
+                document.querySelectorAll('.service-option').forEach(option => option.classList.remove('selected'));
+                serviceOption.classList.add('selected');
+            }
+        });
+
+        // ฟังก์ชันจองคิว
+        function bookAppointment() {
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const date = document.getElementById('bookingDate').value;
+            const selectedTime = document.querySelector('.time-slot.selected');
+            const selectedService = document.querySelector('.service-option.selected');
+            const request = document.getElementById('specialRequest').value.trim();
+
+            // ตรวจสอบข้อมูล
+            if (!name || !phone || !date || !selectedTime || !selectedService) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วน และเลือกเวลาและบริการ');
+                return;
+            }
+
+            // สร้างหมายเลขคิวใหม่
+            const queueId = 'A' + String(queueCounter).padStart(3, '0');
+            queueCounter++;
+
+            // เพิ่มข้อมูลคิวใหม่
+            const newQueue = {
+                id: queueId,
+                name: name,
+                phone: phone,
+                date: date,
+                time: selectedTime.dataset.time,
+                service: selectedService.dataset.service,
+                price: parseInt(selectedService.dataset.price),
+                status: 'waiting',
+                request: request || '-'
+            };
+
+            queueData.push(newQueue);
+
+            // แสดงข้อความสำเร็จ
+            const successMsg = document.getElementById('successMessage');
+            successMsg.innerHTML = `
+                <div class="success-message">
+                    <strong>🎉 จองคิวสำเร็จ!</strong><br>
+                    หมายเลขคิวของคุณ: <strong>${queueId}</strong><br>
+                    วันที่: ${formatThaiDate(date)} เวลา: ${selectedTime.dataset.time} น.<br>
+                    บริการ: ${selectedService.dataset.service} (${selectedService.dataset.price} บาท)
+                </div>
+            `;
+
+            // ล้างฟอร์ม
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('bookingDate').value = '';
+            document.getElementById('specialRequest').value = '';
+            document.querySelectorAll('.time-slot.selected').forEach(slot => slot.classList.remove('selected'));
+            document.querySelectorAll('.service-option.selected').forEach(option => option.classList.remove('selected'));
+
+            // อัพเดทการแสดงผล
+            displayQueue();
+
+            // หายข้อความสำเร็จหลัง 5 วินาที
+            setTimeout(() => {
+                successMsg.innerHTML = '';
+            }, 5000);
+        }
+
+        // ฟังก์ชันแสดงคิว
+        function displayQueue() {
+            const queueList = document.getElementById('queueList');
+            
+            if (queueData.length === 0) {
+                queueList.innerHTML = '<p style="text-align: center; color: #666;">ยังไม่มีคิวในระบบ</p>';
+                return;
+            }
+
+            let html = '';
+            queueData.forEach(queue => {
+                const statusText = getStatusText(queue.status);
+                const statusClass = queue.status;
+                
+                html += `
+                    <div class="queue-item">
+                        <div class="queue-number">คิว ${queue.id}</div>
+                        <div class="customer-info">
+                            <strong>👤 ${queue.name}</strong> | 📞 ${queue.phone}
+                        </div>
+                        <div class="service-info">
+                            📅 ${formatThaiDate(queue.date)} | ⏰ ${queue.time} น.<br>
+                            💅 ${queue.service} | 💰 ${queue.price} บาท<br>
+                            📝 ${queue.request}
+                        </div>
+                        <span class="status ${statusClass}">${statusText}</span>
+                        <button class="delete-btn" onclick="deleteQueue('${queue.id}')">ลบ</button>
+                    </div>
+                `;
+            });
+
+            queueList.innerHTML = html;
+        }
+
+        // ฟังก์ชันลบคิว
+        function deleteQueue(queueId) {
+            if (confirm('คุณต้องการลบคิวนี้หรือไม่?')) {
+                queueData = queueData.filter(queue => queue.id !== queueId);
+                
+                // ถ้าลบคิวปัจจุบัน ให้เปลี่ยนเป็นคิวถัดไป
+                if (currentQueueId === queueId) {
+                    const waitingQueues = queueData.filter(q => q.status === 'waiting');
+                    if (waitingQueues.length > 0) {
+                        currentQueueId = waitingQueues[0].id;
+                        waitingQueues[0].status = 'in-progress';
+                    } else {
+                        currentQueueId = '-';
+                    }
+                    document.getElementById('currentQueue').textContent = currentQueueId;
+                }
+                
+                displayQueue();
+            }
+        }
+
+        // ฟังก์ชันเรียกคิวถัดไป
+        function nextQueue() {
+            // หาคิวปัจจุบันและเปลี่ยนสถานะเป็นเสร็จสิ้น
+            const currentQueue = queueData.find(q => q.id === currentQueueId);
+            if (currentQueue) {
+                currentQueue.status = 'completed';
+            }
+
+            // หาคิวที่รอต่อไป
+            const waitingQueues = queueData.filter(q => q.status === 'waiting');
+            
+            if (waitingQueues.length > 0) {
+                currentQueueId = waitingQueues[0].id;
+                waitingQueues[0].status = 'in-progress';
+            } else {
+                currentQueueId = '-';
+                alert('ไม่มีคิวที่รออยู่');
+            }
+
+            document.getElementById('currentQueue').textContent = currentQueueId;
+            displayQueue();
+        }
+
+        // ฟังก์ชันแปลงสถานะเป็นภาษาไทย
+        function getStatusText(status) {
+            switch(status) {
+                case 'waiting': return '⏳ รอคิว';
+                case 'in-progress': return '🔄 กำลังให้บริการ';
+                case 'completed': return '✅ เสร็จสิ้น';
+                default: return status;
+            }
+        }
+
+        // ฟังก์ชันแปลงวันที่เป็นภาษาไทย
+        function formatThaiDate(dateString) {
+            const date = new Date(dateString);
+            const months = [
+                'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+                'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
+            ];
+            return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear() + 543}`;
+        }
+
+        // แสดงคิวเมื่อโหลดหน้า
+        displayQueue();
+    </script>
+</body>
+</html>
